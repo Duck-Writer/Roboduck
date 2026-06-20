@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DuckWriter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <script src="https://unpkg.com/turndown/dist/turndown.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root { 
+            --bg-primary: #1e1e1e; 
+            --text-primary: #d4d4d4; 
+        }
+        body { 
+            background: var(--bg-primary); 
+            color: var(--text-primary); 
+            font-family: sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        
+        /* The Canvas: Borderless and distraction-free */
+        .tiptap, #markdown-editor {
+            width: 100%;
+            min-height: 85vh;
+            font-size: 18px;
+            line-height: 1.6;
+            outline: none; /* Removes the focus ring */
+            border: none;
+            background: transparent;
+            color: inherit;
+            resize: none;
+        }
+
+        #markdown-editor { 
+            display: none; /* Hidden by default */
+        }
+
+        /* The Ghost UI Toolbar */
+        #toolbar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2d2d2d;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        button { 
+            background: #4A90E2; 
+            color: white; 
+            border: none; 
+            padding: 10px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toolbar">
+        <button id="toggle-view">Switch to Markdown</button>
+    </div>
+
+    <div id="rich-text-editor"></div>
+    <textarea id="markdown-editor" spellcheck="false"></textarea>
+
+    <script type="module">
+        import { Editor } from 'https://esm.sh/@tiptap/core';
+        import StarterKit from 'https://esm.sh/@tiptap/starter-kit';
+
+        const turndownService = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
+        
+        let isMarkdown = false;
+        const richTextContainer = document.getElementById('rich-text-editor');
+        const markdownEditor = document.getElementById('markdown-editor');
+        const toggleBtn = document.getElementById('toggle-view');
+
+        // Initialize Tiptap
+        const editor = new Editor({
+            element: richTextContainer,
+            extensions: [StarterKit],
+            content: '<p>The fog rolled into the coastal town like a heavy, oppressive blanket...</p>',
+            autofocus: true,
+        });
+
+        // The Toggle Engine
+        toggleBtn.addEventListener('click', () => {
+            if (!isMarkdown) {
+                // Converting TO Markdown
+                const html = editor.getHTML();
+                markdownEditor.value = turndownService.turndown(html);
+                
+                richTextContainer.style.display = 'none';
+                markdownEditor.style.display = 'block';
+                markdownEditor.focus();
+                toggleBtn.innerText = 'Switch to Rich Text';
+            } else {
+                // Converting TO Rich Text
+                const html = marked.parse(markdownEditor.value);
+                editor.commands.setContent(html);
+                
+                markdownEditor.style.display = 'none';
+                richTextContainer.style.display = 'block';
+                editor.commands.focus();
+                toggleBtn.innerText = 'Switch to Markdown';
+            }
+            isMarkdown = !isMarkdown;
+        });
+    </script>
+</body>
+</html>
